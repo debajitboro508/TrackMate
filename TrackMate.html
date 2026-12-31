@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AluCut — Soot Selector & Glass Calculator</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .app { max-width: 480px; margin: 0 auto; }
+    h1 {
+      font-size: 1.3rem;
+      text-align: center;
+      margin: 0 0 14px;
+      color: #38bdf8;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+    input:focus, select:focus { outline: none; border-color: #38bdf8; }
+    .soot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .soot-btn {
+      padding: 9px 4px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .soot-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { background: #15803d; }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed #334155;
+      font-size: 0.95rem;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-row.highlight {
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+      margin-top: 6px;
+    }
+    .part-sub { font-size: 0.75rem; color: #94a3b8; display: block; }
+    .val {
+      font-weight: 700;
+      color: #4ade80;
+      text-align: right;
+      font-size: 1.05rem;
+    }
+    .val-dec { font-size: 0.75rem; color: #cbd5e1; display: block; font-weight: 400; }
+    details summary {
+      font-size: 0.85rem;
+      color: #38bdf8;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .settings-grid label { font-size: 0.75rem; color: #cbd5e1; display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>AluCut</h1>
+
+    <div class="card">
+      <span class="label">Height (Uchai) — Inch & Chuta</span>
+      <input type="number" id="hInch" value="51" placeholder="Inch likho" />
+      <div class="soot-grid" id="hSootGroup">
+        <button type="button" class="soot-btn active" data-val="0">0</button>
+        <button type="button" class="soot-btn" data-val="1">1/8</button>
+        <button type="button" class="soot-btn" data-val="2">2/8</button>
+        <button type="button" class="soot-btn" data-val="3">3/8</button>
+        <button type="button" class="soot-btn" data-val="4">4/8</button>
+        <button type="button" class="soot-btn" data-val="5">5/8</button>
+        <button type="button" class="soot-btn" data-val="6">6/8</button>
+        <button type="button" class="soot-btn" data-val="7">7/8</button>
+      </div>
+
+      <span class="label">Width (Chaudai) — Inch & Chuta</span>
+      <input type="number" id="wInch" value="47" placeholder="Inch likho" />
+      <div class="soot-grid" id="wSootGroup">
+        <button type="button" class="soot-btn" data-val="0">0</button>
+        <button type="button" class="soot-btn" data-val="1">1/8</button>
+        <button type="button" class="soot-btn" data-val="2">2/8</button>
+        <button type="button" class="soot-btn" data-val="3">3/8</button>
+        <button type="button" class="soot-btn" data-val="4">4/8</button>
+        <button type="button" class="soot-btn" data-val="5">5/8</button>
+        <button type="button" class="soot-btn active" data-val="6">6/8</button>
+        <button type="button" class="soot-btn" data-val="7">7/8</button>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <span class="label">Pala</span>
+          <select id="palaCount">
+            <option value="2" selected>2 Pala</option>
+            <option value="3">3 Pala</option>
+            <option value="4">4 Pala</option>
+          </select>
+        </div>
+        <div>
+          <span class="label">&nbsp;</span>
+          <button class="btn" onclick="calculate()">Hisab Nikalo</button>
+        </div>
+      </div>
+
+      <details>
+        <summary>Minus / Plus Settings (Change karne ke liye)</summary>
+        <div class="settings-grid">
+          <div>
+            <label>Width Top/Bottom Minus (dec)</label>
+            <input type="number" id="widthDed" value="0.75" step="0.125" oninput="calculate()" />
+          </div>
+          <div>
+            <label>A / Interlock Minus (dec)</label>
+            <input type="number" id="palaDed" value="1.625" step="0.125" oninput="calculate()" />
+          </div>
+          <div>
+            <label>H Minus (2/3 Pala)</label>
+            <input type="number" id="hDed2" value="6.25" step="0.125" oninput="calculate()" />
+          </div>
+          <div>
+            <label>H Minus (4 Pala)</label>
+            <input type="number" id="hDed4" value="11" step="0.125" oninput="calculate()" />
+          </div>
+          <div>
+            <label>Glass Height Minus (from H)</label>
+            <input type="number" id="gHDed" value="4.375" step="0.125" oninput="calculate()" />
+          </div>
+          <div>
+            <label>Glass Width Plus (+ on H-Sec)</label>
+            <input type="number" id="gWAdd" value="0.625" step="0.125" oninput="calculate()" />
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card" id="results"></div>
+  </div>
+
+  <script>
+    let hSoot = 0;
+    let wSoot = 6;
+
+    function setupButtons(groupId, onChange) {
+      const group = document.getElementById(groupId);
+      const buttons = group.querySelectorAll('.soot-btn');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onChange(parseInt(btn.dataset.val, 10));
+          calculate();
+        });
+      });
+    }
+
+    setupButtons('hSootGroup', v => hSoot = v);
+    setupButtons('wSootGroup', v => wSoot = v);
+
+    function formatFraction(val) {
+      if (val < 0) return '0"';
+      const whole = Math.floor(val);
+      const frac = val - whole;
+      let soot = Math.round(frac * 8 * 2) / 2;
+      let finalInch = whole;
+      if (soot >= 8) {
+        finalInch += 1;
+        soot -= 8;
+      }
+      if (soot === 0) return `${finalInch}"`;
+      const sootStr = Number.isInteger(soot) ? `${soot}/8` : `${soot.toFixed(1)}/8`;
+      return `${finalInch}" ${sootStr}`;
+    }
+
+    function calculate() {
+      const hInch = parseFloat(document.getElementById('hInch').value) || 0;
+      const wInch = parseFloat(document.getElementById('wInch').value) || 0;
+      const pala = parseInt(document.getElementById('palaCount').value, 10);
+
+      const widthDed = parseFloat(document.getElementById('widthDed').value) || 0;
+      const palaDed = parseFloat(document.getElementById('palaDed').value) || 0;
+      const hDed2 = parseFloat(document.getElementById('hDed2').value) || 0;
+      const hDed4 = parseFloat(document.getElementById('hDed4').value) || 0;
+      const gHDed = parseFloat(document.getElementById('gHDed').value) || 0;
+      const gWAdd = parseFloat(document.getElementById('gWAdd').value) || 0;
+
+      const hDed = (pala === 4) ? hDed4 : hDed2;
+
+      const totalH = hInch + (hSoot / 8);
+      const totalW = wInch + (wSoot / 8);
+
+      const trackW = totalW - widthDed;
+      const aSize = totalH - palaDed;
+      const interlockSize = aSize;
+      const hSize = (totalW - hDed) / pala;
+
+      const glassH = totalH - gHDed;
+      const glassW = hSize + gWAdd;
+
+      const items = [
+        { name: 'Height Top (Side)', sub: '2 pc — Full Height (No minus)', val: totalH },
+        { name: 'Width Top (Upar)', sub: `1 pc — Width - ${widthDed}" (6 suta)`, val: trackW },
+        { name: 'Width Bottom (Neeche)', sub: `1 pc — Width - ${widthDed}" (6 suta)`, val: trackW },
+        { name: 'A-Section', sub: `${pala} pc — Height - ${palaDed}"`, val: aSize },
+        { name: 'Interlock', sub: `${pala} pc — Same as A-Section`, val: interlockSize },
+        { name: 'H-Section', sub: `${pala * 2} pc — (Width - ${hDed}") ÷ ${pala}`, val: hSize },
+        {
+          name: 'Glass Size (per Pala)',
+          sub: `${pala} pc — (H - ${gHDed}") × (H-Sec + ${gWAdd}")`,
+          extra: `${formatFraction(glassH)} × ${formatFraction(glassW)}`,
+          dec: `${glassH.toFixed(2)}" × ${glassW.toFixed(2)}"`,
+          highlight: true
+        }
+      ];
+
+      document.getElementById('results').innerHTML = items.map(item => `
+        <div class="result-row ${item.highlight ? 'highlight' : ''}">
+          <div>
+            <strong>${item.name}</strong>
+            <span class="part-sub">${item.sub}</span>
+          </div>
+          <div class="val">
+            ${item.extra ? item.extra : formatFraction(item.val)}
+            <span class="val-dec">${item.dec ? item.dec : item.val.toFixed(3) + '"'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('hInch').addEventListener('input', calculate);
+    document.getElementById('wInch').addEventListener('input', calculate);
+    document.getElementById('palaCount').addEventListener('change', calculate);
+    calculate();
+  </script>
+</body>
+</html>
