@@ -69,6 +69,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      margin-bottom: 10px;
     }
     .btn {
       width: 100%;
@@ -126,7 +127,7 @@
     <h1>TrackMate</h1>
 
     <div class="card">
-      <span class="label">Height (Uchai) — Inch & Chuta</span>
+      <span class="label">Height (Uchai) — Inch & Soot</span>
       <input type="number" id="hInch" value="51" placeholder="Inch likho" />
       <div class="soot-grid" id="hSootGroup">
         <button type="button" class="soot-btn active" data-val="0">0</button>
@@ -139,7 +140,7 @@
         <button type="button" class="soot-btn" data-val="7">7/8</button>
       </div>
 
-      <span class="label">Width (Chaudai) — Inch & Chuta</span>
+      <span class="label">Width (Chaudai) — Inch & Soot</span>
       <input type="number" id="wInch" value="47" placeholder="Inch likho" />
       <div class="soot-grid" id="wSootGroup">
         <button type="button" class="soot-btn" data-val="0">0</button>
@@ -154,44 +155,57 @@
 
       <div class="row-2">
         <div>
-          <span class="label">Pala</span>
-          <select id="palaCount">
-            <option value="2" selected>2 Pala</option>
-            <option value="3">3 Pala</option>
-            <option value="4">4 Pala</option>
+          <span class="label">Window Type</span>
+          <select id="winType">
+            <option value="main" selected>Main Window (1" 5/8)</option>
+            <option value="vent">Ventilation (1" 6/8)</option>
           </select>
         </div>
         <div>
-          <span class="label">&nbsp;</span>
-          <button class="btn" onclick="calculate()">Hisab Nikalo</button>
+          <span class="label">Pala</span>
+          <select id="palaCount">
+            <option value="2" selected>2 Pala (H - 6")</option>
+            <option value="3">3 Pala (H - 8")</option>
+            <option value="4">4 Pala (H - 11")</option>
+          </select>
         </div>
       </div>
+
+      <button class="btn" onclick="calculate()">Hisab Nikalo</button>
 
       <details>
         <summary>Minus / Plus Settings (Change karne ke liye)</summary>
         <div class="settings-grid">
           <div>
-            <label>Width Top/Bottom Minus (dec)</label>
-            <input type="number" id="widthDed" value="0.75" step="0.125" oninput="calculate()" />
+            <label>Top/Bottom Width Minus (7 soot)</label>
+            <input type="number" id="widthDed" value="0.875" step="0.125" oninput="calculate()" />
           </div>
           <div>
-            <label>A & Interlock Minus (1.625 = 1" 5/8)</label>
-            <input type="number" id="palaDed" value="1.625" step="0.125" oninput="calculate()" />
+            <label>Main Window A/Interlock (-1" 5/8)</label>
+            <input type="number" id="palaDedMain" value="1.625" step="0.125" oninput="calculate()" />
           </div>
           <div>
-            <label>H Minus (2/3 Pala — 6 inch)</label>
+            <label>Ventilation A/Interlock (-1" 6/8)</label>
+            <input type="number" id="palaDedVent" value="1.75" step="0.125" oninput="calculate()" />
+          </div>
+          <div>
+            <label>H Minus (2 Pala)</label>
             <input type="number" id="hDed2" value="6" step="0.125" oninput="calculate()" />
+          </div>
+          <div>
+            <label>H Minus (3 Pala)</label>
+            <input type="number" id="hDed3" value="8" step="0.125" oninput="calculate()" />
           </div>
           <div>
             <label>H Minus (4 Pala)</label>
             <input type="number" id="hDed4" value="11" step="0.125" oninput="calculate()" />
           </div>
           <div>
-            <label>Glass Height Minus (from H)</label>
-            <input type="number" id="gHDed" value="4.375" step="0.125" oninput="calculate()" />
+            <label>Glass H Minus (from A — 2" 6/8)</label>
+            <input type="number" id="gHDed" value="2.75" step="0.125" oninput="calculate()" />
           </div>
           <div>
-            <label>Glass Width Plus (+ on H-Sec)</label>
+            <label>Glass W Plus (+ on H — 5 soot)</label>
             <input type="number" id="gWAdd" value="0.625" step="0.125" oninput="calculate()" />
           </div>
         </div>
@@ -239,16 +253,24 @@
     function calculate() {
       const hInch = parseFloat(document.getElementById('hInch').value) || 0;
       const wInch = parseFloat(document.getElementById('wInch').value) || 0;
+      const winType = document.getElementById('winType').value;
       const pala = parseInt(document.getElementById('palaCount').value, 10);
 
       const widthDed = parseFloat(document.getElementById('widthDed').value) || 0;
-      const palaDed = parseFloat(document.getElementById('palaDed').value) || 0;
+      const palaDedMain = parseFloat(document.getElementById('palaDedMain').value) || 0;
+      const palaDedVent = parseFloat(document.getElementById('palaDedVent').value) || 0;
       const hDed2 = parseFloat(document.getElementById('hDed2').value) || 0;
+      const hDed3 = parseFloat(document.getElementById('hDed3').value) || 0;
       const hDed4 = parseFloat(document.getElementById('hDed4').value) || 0;
       const gHDed = parseFloat(document.getElementById('gHDed').value) || 0;
       const gWAdd = parseFloat(document.getElementById('gWAdd').value) || 0;
 
-      const hDed = (pala === 4) ? hDed4 : hDed2;
+      const palaDed = (winType === 'vent') ? palaDedVent : palaDedMain;
+      const palaLabel = (winType === 'vent') ? '1" 6/8' : '1" 5/8';
+
+      let hDed = hDed2;
+      if (pala === 3) hDed = hDed3;
+      if (pala === 4) hDed = hDed4;
 
       const totalH = hInch + (hSoot / 8);
       const totalW = wInch + (wSoot / 8);
@@ -258,19 +280,19 @@
       const interlockSize = totalH - palaDed;
       const hSize = (totalW - hDed) / pala;
 
-      const glassH = totalH - gHDed;
+      const glassH = aSize - gHDed;
       const glassW = hSize + gWAdd;
 
       const items = [
         { name: 'Height Top (Side)', sub: '2 pc — Full Height (No minus)', val: totalH },
-        { name: 'Width Top (Upar)', sub: `1 pc — Width - ${widthDed}" (6 suta)`, val: trackW },
-        { name: 'Width Bottom (Neeche)', sub: `1 pc — Width - ${widthDed}" (6 suta)`, val: trackW },
-        { name: 'A-Section', sub: `${pala} pc — Height - 1" 5/8`, val: aSize },
-        { name: 'Interlock', sub: `${pala} pc — Height - 1" 5/8`, val: interlockSize },
+        { name: 'Width Top (Upar)', sub: `1 pc — Width - 7 soot (${widthDed}")`, val: trackW },
+        { name: 'Width Bottom (Neeche)', sub: `1 pc — Width - 7 soot (${widthDed}")`, val: trackW },
+        { name: 'A-Section', sub: `${pala} pc — Height - ${palaLabel}`, val: aSize },
+        { name: 'Interlock', sub: `${pala} pc — Height - ${palaLabel}`, val: interlockSize },
         { name: 'H-Section', sub: `${pala * 2} pc — (Width - ${hDed}") ÷ ${pala}`, val: hSize },
         {
           name: 'Glass Size (per Pala)',
-          sub: `${pala} pc — (H - ${gHDed}") × (H-Sec + ${gWAdd}")`,
+          sub: `${pala} pc — (A - 2" 6/8) × (H + 5 soot)`,
           extra: `${formatFraction(glassH)} × ${formatFraction(glassW)}`,
           dec: `${glassH.toFixed(2)}" × ${glassW.toFixed(2)}"`,
           highlight: true
@@ -293,6 +315,7 @@
 
     document.getElementById('hInch').addEventListener('input', calculate);
     document.getElementById('wInch').addEventListener('input', calculate);
+    document.getElementById('winType').addEventListener('change', calculate);
     document.getElementById('palaCount').addEventListener('change', calculate);
     calculate();
   </script>
